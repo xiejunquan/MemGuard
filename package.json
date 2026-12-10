@@ -1,0 +1,26 @@
+{
+  "name": "memguard-desktop",
+  "version": "2.0.0",
+  "description": "A local Windows memory monitor with evidence-based alerts",
+  "main": "app/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/launch.cjs",
+    "test": "node --test",
+    "check": "node scripts/check.cjs",
+    "smoke": "node scripts/launch.cjs --smoke",
+    "smoke:windows": "node scripts/windows-smoke.cjs",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.memguard.desktop",
+    "productName": "MemGuard",
+    "files": ["app/**/*", "package.json"],
+    "artifactName": "MemGuard-${version}-${arch}.${ext}",
+    "win": { "target": "portable" }
+  }
+}

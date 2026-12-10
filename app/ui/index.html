@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>MemGuard · 内存监控</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <button class="skip-link" type="button" data-section="main">跳到监控内容</button>
+  <div class="shell">
+    <aside class="sidebar" aria-label="MemGuard 导航栏">
+      <button class="brand" type="button" data-section="overview" aria-label="MemGuard 概览">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.8 20 6v5.7c0 4.4-2.8 7.6-8 9.5-5.2-1.9-8-5.1-8-9.5V6l8-3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M7.5 12h2l1.3-2.8 2 5.6 1.5-2.8h2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span><strong>MemGuard</strong><small>Windows 内存监控</small></span>
+      </button>
+
+      <nav class="nav" aria-label="监控页面">
+        <button type="button" data-section="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          系统概览
+        </button>
+        <button type="button" data-section="processes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+          应用排名
+        </button>
+        <button type="button" data-section="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+          监控设置
+        </button>
+      </nav>
+
+      <div class="sidebar-foot"><span class="local-dot" aria-hidden="true"></span>本机 · Windows</div>
+    </aside>
+
+    <main id="main" class="workspace" tabindex="-1">
+      <header id="overview" class="overview-head" tabindex="-1">
+        <div>
+          <p class="eyebrow">系统概览</p>
+          <h1>内存监控</h1>
+          <p class="sample-caption">最近采样 <span id="sample-time">尚未采样</span></p>
+        </div>
+        <div class="overview-actions">
+          <span id="status" class="badge" role="status" data-tone="neutral">正在连接</span>
+          <button id="pause-button" type="button" disabled>暂停监控</button>
+          <button id="refresh-button" class="button-accent" type="button" disabled>立即刷新</button>
+        </div>
+      </header>
+      <p id="state-error" class="notice" data-tone="danger" role="alert" hidden></p>
+      <p id="monitor-feedback" class="notice feedback" role="status"></p>
+
+      <section class="metrics" aria-label="系统内存指标">
+        <article class="metric panel">
+          <h2>物理内存</h2>
+          <p id="physical-value" class="metric-value">不可用</p>
+          <meter id="physical-meter" min="0" max="1" value="0" aria-label="物理内存使用率" hidden></meter>
+          <p id="physical-detail" class="metric-detail">可用 — / 总量 —</p>
+        </article>
+        <article class="metric panel">
+          <h2>系统提交</h2>
+          <p id="commit-value" class="metric-value">不可用</p>
+          <meter id="commit-meter" min="0" max="1" value="0" aria-label="系统提交使用率" hidden></meter>
+          <p id="commit-detail" class="metric-detail">上限 —</p>
+        </article>
+        <article class="metric panel">
+          <h2>内核池</h2>
+          <p id="kernel-value" class="metric-value">不可用</p>
+          <p class="metric-detail">系统内核池占用</p>
+        </article>
+        <article class="metric panel">
+          <h2>GPU 共享内存 <span class="estimate">估算</span></h2>
+          <p id="gpu-value" class="metric-value">不可用</p>
+          <p class="metric-detail">非独占计数，可能与其他指标重叠</p>
+        </article>
+      </section>
+
+      <section id="processes" class="panel section-panel" aria-labelledby="processes-title" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <h2 id="processes-title">应用排名</h2>
+            <p class="section-description">按评分排序。候选应用值得关注，重启须经手动确认。</p>
+          </div>
+          <div class="filters">
+            <label class="search" for="process-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+              <span class="visually-hidden">搜索应用名称或路径</span>
+              <input id="process-search" type="search" placeholder="搜索名称或路径" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="check-label"><input id="candidate-filter" type="checkbox">仅看候选</label>
+          </div>
+        </div>
+        <p id="restart-feedback" class="notice feedback section-feedback" role="status"></p>
+        <div class="table-scroll" role="region" aria-label="应用排名表格" tabindex="0">
+          <table aria-describedby="ranking-note">
+            <thead>
+              <tr>
+                <th scope="col">应用</th>
+                <th scope="col" class="number">私有提交</th>
+                <th scope="col" class="number">工作集</th>
+                <th scope="col" class="number">GPU 共享 <span class="estimate">估算</span></th>
+                <th scope="col" class="number" aria-sort="descending">评分 <span aria-hidden="true">↓</span></th>
+                <th scope="col">状态</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="empty-rows" class="empty-state">尚未采样</div>
+        <footer class="table-foot">
+          <span id="row-summary">暂无排名</span>
+          <span id="ranking-note">— 表示不可用；GPU 共享仅供参考，不与其他内存值相加。</span>
+        </footer>
+      </section>
+
+      <section id="settings" class="panel section-panel settings-panel" aria-labelledby="settings-title" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <h2 id="settings-title">监控设置</h2>
+            <p class="section-description">候选应用的评分和连续命中次数均达到阈值后才会提醒。</p>
+          </div>
+        </div>
+        <form id="settings-form" autocomplete="off">
+          <fieldset id="settings-fields" disabled>
+            <legend class="visually-hidden">采样与候选设置</legend>
+            <div class="settings-grid">
+              <label class="field">采样间隔（秒）<input name="intervalSeconds" type="number" min="3" max="120" step="1" required></label>
+              <label class="field">内存指标
+                <select name="metric">
+                  <option value="private">私有提交</option>
+                  <option value="workingSet">工作集</option>
+                </select>
+              </label>
+              <label class="field">内存阈值（MiB）<input name="memoryThresholdMiB" type="number" min="64" max="1048576" step="1" required></label>
+              <label class="field">GPU 共享阈值（MiB）<input name="gpuThresholdMiB" type="number" min="64" max="1048576" step="1" required></label>
+              <label class="field">评分阈值<input name="scoreThreshold" type="number" min="1" max="100" step="1" required></label>
+              <label class="field">连续命中次数<input name="consecutive" type="number" min="1" max="12" step="1" required></label>
+              <label class="field">提醒冷却（分钟）<input name="cooldownMinutes" type="number" min="1" max="240" step="1" required></label>
+              <div class="gpu-setting">
+                <label class="check-label"><input name="useGpu" type="checkbox" aria-describedby="gpu-setting-hint">启用 GPU 判定</label>
+                <p id="gpu-setting-hint">启用后，即使内存未达阈值，应用也可仅凭 GPU 共享内存估算达标成为候选。</p>
+              </div>
+            </div>
+            <div class="list-grid">
+              <label class="field">关注应用<textarea name="watch" rows="3" maxlength="2500" spellcheck="false" aria-describedby="list-hint"></textarea></label>
+              <label class="field">忽略应用<textarea name="ignore" rows="3" maxlength="2500" spellcheck="false" aria-describedby="list-hint"></textarea></label>
+            </div>
+            <p id="list-hint" class="list-hint">填写进程名（如 chrome.exe, Code），用换行、逗号或分号分隔。关注留空则不限定名称；忽略优先。</p>
+          </fieldset>
+          <div class="settings-foot">
+            <p id="settings-feedback" class="notice feedback" role="status"></p>
+            <span id="settings-dirty" class="dirty" hidden>有未保存的更改</span>
+            <button id="save-button" class="button-accent" type="submit" disabled>保存设置</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
