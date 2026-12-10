@@ -91,3 +91,48 @@ test('restart locks per target and keeps the confirmed path even after a differe
   release({ ok: true });
   assert.equal((await inFlight).ok, true);
 });
+
+test('countdown expiry refreshes the target and runs one graceful-only restart despite cooldown', async () => {
+  let calls = 0;
+  const monitor = make(async () => { calls++; return snapshot(); }, async (target, _env, options) => {
+    assert.equal(target.path, 'C:\\Apps\\demo.exe');
+    assert.equal(options.automatic, true);
+    assert.equal(calls, 3);
+    return { ok: true };
+  });
+  await monitor.refresh();
+  await monitor.refresh();
+  const target = monitor.nextAlert();
+  monitor.deferAlert(target);
+  assert.equal(monitor.nextAlert(), null);
+  assert.equal((await monitor.restartAfterCountdown(target, monitor.revision)).ok, true);
+});
+
+test('countdown cannot restart a recovered application or a different instance', async (t) => {
+  for (const [name, changes] of Object.entries({ recovered: { memory: 100 }, replaced: { started: '1' },
+    moved: { path: 'C:\\Other\\demo.exe' } })) {
+    await t.test(name, async () => {
+      let input = snapshot();
+      const monitor = make(async () => input, () => assert.fail('Unexpected restart'));
+      await monitor.refresh();
+      await monitor.refresh();
+      const target = monitor.nextAlert();
+      input = snapshot(changes);
+      assert.match((await monitor.restartAfterCountdown(target, monitor.revision)).message, /未自动重启/);
+    });
+  }
+});
+
+test('pausing during the final sample cancels countdown rather than restarting', async () => {
+  let sampler = async () => snapshot();
+  const monitor = make(() => sampler(), () => assert.fail('Unexpected restart'));
+  await monitor.refresh();
+  await monitor.refresh();
+  const target = monitor.nextAlert();
+  let resolve;
+  sampler = () => new Promise((done) => { resolve = done; });
+  const running = monitor.restartAfterCountdown(target, monitor.revision);
+  monitor.setPaused(true);
+  resolve(snapshot());
+  assert.equal((await running).cancelled, true);
+});

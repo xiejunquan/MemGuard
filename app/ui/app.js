@@ -32,7 +32,7 @@ const ui = {
 
 const settingNames = [
   'intervalSeconds', 'memoryThresholdMiB', 'gpuThresholdMiB', 'useGpu',
-  'scoreThreshold', 'consecutive', 'cooldownMinutes', 'metric', 'watch', 'ignore',
+  'scoreThreshold', 'consecutive', 'cooldownMinutes', 'autoRestartSeconds', 'metric', 'watch', 'ignore',
 ];
 const fields = settingNames.map((name) => [name, ui.form.elements.namedItem(name)]);
 const tableRegion = ui.rows.closest('.table-scroll');

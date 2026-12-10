@@ -143,6 +143,10 @@
               <label class="field">评分阈值<input name="scoreThreshold" type="number" min="1" max="100" step="1" required></label>
               <label class="field">连续命中次数<input name="consecutive" type="number" min="1" max="12" step="1" required></label>
               <label class="field">提醒冷却（分钟）<input name="cooldownMinutes" type="number" min="1" max="240" step="1" required></label>
+              <label class="field">自动重启倒计时（秒）
+                <input name="autoRestartSeconds" type="number" min="0" max="600" step="1" required aria-describedby="auto-restart-hint">
+                <span id="auto-restart-hint">0 为关闭；到点尝试正常重启，不会强制结束应用。</span>
+              </label>
               <div class="gpu-setting">
                 <label class="check-label"><input name="useGpu" type="checkbox" aria-describedby="gpu-setting-hint">启用 GPU 判定</label>
                 <p id="gpu-setting-hint">启用后，即使内存未达阈值，应用也可仅凭 GPU 共享内存估算达标成为候选。</p>

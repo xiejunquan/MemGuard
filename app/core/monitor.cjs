@@ -128,9 +128,25 @@ class Monitor extends EventEmitter {
 
   nextAlert() {
     if (this.paused || this.error || !this.latest) return null;
+    return this.latest.groups.find((group) => this.meetsAlertThresholds(group) && !this.cooldowns.has(group.id)) || null;
+  }
+
+  meetsAlertThresholds(group) {
     const { scoreThreshold, consecutive } = this.settings;
-    return this.latest.groups.find((group) => group.candidate && group.score >= scoreThreshold
-      && group.streak >= consecutive && !this.cooldowns.has(group.id) && !this.jobs.has(group.id)) || null;
+    return group.candidate && group.score >= scoreThreshold && group.streak >= consecutive && !this.jobs.has(group.id);
+  }
+
+  async restartAfterCountdown(target, revision) {
+    const cancelled = { ok: false, cancelled: true, message: '监控已暂停或策略已变更，已取消自动重启。' };
+    if (this.paused || this.revision !== revision) return cancelled;
+    const result = await this.refresh();
+    if (this.paused || this.revision !== revision) return cancelled;
+    if (!result.ok || this.error) return { ok: false, message: '未能重新采样，未自动重启。' };
+    const current = this.latest?.groups.find((group) => group.id === target.id && group.signature === target.signature);
+    if (!current?.canRestart || !this.meetsAlertThresholds(current)) {
+      return { ok: false, message: '进程实例已变化或不再符合告警条件，未自动重启。' };
+    }
+    return this.runRestart(current, { automatic: true });
   }
 
   deferAlert(target) {
@@ -142,13 +158,13 @@ class Monitor extends EventEmitter {
     return this.latest.groups.find((group) => group.id === id && group.canRestart) || null;
   }
 
-  async runRestart(target) {
+  async runRestart(target, { automatic = false } = {}) {
     if (!target?.canRestart) return { ok: false, message: '此目标不支持一键重启。' };
     if (this.jobs.has(target.id)) return { ok: false, message: '该软件正在重启。' };
     this.jobs.add(target.id);
     this.publish();
     try {
-      const result = await this.restart(target, this.environment);
+      const result = await this.restart(target, this.environment, { automatic });
       this.history.delete(target.id);
       return result;
     } catch (error) {

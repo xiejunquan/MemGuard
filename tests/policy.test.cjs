@@ -9,6 +9,15 @@ const env = { selfPid: 42, selfPath: 'C:\\Tools\\MemGuard.exe', windowsDir: 'C:\
 const row = (overrides) => ({ pid: 50, name: 'demo', path: 'C:\\Tools\\Demo.exe', sessionId: 1, started: '640009000000000000',
   privateBytes: 900 * mb, workingSetBytes: 850 * mb, gpuSharedBytes: null, ...overrides });
 
+test('countdown defaults off for existing configurations and accepts only valid integer seconds', () => {
+  assert.equal(settingsOf({ intervalSeconds: 60 }).autoRestartSeconds, 0);
+  assert.equal(settingsOf({ autoRestartSeconds: 60 }).autoRestartSeconds, 60);
+  assert.equal(settingsOf({ autoRestartSeconds: 600 }).autoRestartSeconds, 600);
+  for (const invalid of [-1, 601, 2.5, '60']) {
+    assert.equal(settingsOf({ autoRestartSeconds: invalid }).autoRestartSeconds, 0);
+  }
+});
+
 test('group identity is executable path plus session, not a basename; GPU evidence is not summed', () => {
   const groups = groupApplications([row({ gpuSharedBytes: 500 * mb }), row({ pid: 51, path: 'c:\\tools\\demo.EXE', gpuSharedBytes: 600 * mb }),
     row({ pid: 52, path: 'C:\\Preview\\demo.exe' }), row({ pid: 53, sessionId: 2 }), row({ pid: 54, sessionId: 0 })], DEFAULTS, env);

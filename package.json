@@ -1,6 +1,6 @@
 {
   "name": "memguard-desktop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A local Windows memory monitor with evidence-based alerts",
   "main": "app/main.cjs",
   "private": true,

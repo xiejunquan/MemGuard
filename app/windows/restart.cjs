@@ -26,6 +26,7 @@ async function restartWindows(target, environment, confirmForce) {
   };
   let status = await invoke(false);
   if (status === 'needs-force') {
+    if (!confirmForce) return { ok: false, message: '软件未正常退出，自动重启未完成；没有强制结束进程。' };
     if (!(await confirmForce(target))) return { ok: false, cancelled: true, message: '已取消强制关闭，未重新启动。' };
     status = await invoke(true);
   }

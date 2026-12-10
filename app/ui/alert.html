@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>MemGuard · 内存占用提醒</title>
+  <link rel="stylesheet" href="alert.css">
+  <script defer src="alert.js"></script>
+</head>
+<body>
+  <main class="alert" aria-labelledby="target">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m12 3 9 16H3L12 3Zm0 6v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          内存占用提醒
+        </p>
+        <h1 id="target">正在加载…</h1>
+        <p id="path" class="path"></p>
+      </div>
+      <div class="score-card">
+        <span class="score-label">疑似度</span>
+        <p class="score-value"><strong id="score">—</strong><span> / 100</span></p>
+      </div>
+    </header>
+
+    <section class="evidence" aria-labelledby="reasons-heading">
+      <div class="section-heading">
+        <h2 id="reasons-heading">触发原因</h2>
+        <span id="streak" class="streak"></span>
+      </div>
+      <ul id="reasons" tabindex="0" aria-label="触发原因详情"></ul>
+    </section>
+
+    <section class="notice" id="notice" aria-label="重启安排">
+      <div class="notice-content">
+        <div class="notice-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <p id="countdown" class="countdown"><strong id="seconds" hidden></strong><span id="countdown-label"></span></p>
+          <p id="detail" class="detail"></p>
+        </div>
+      </div>
+      <progress id="time-left" aria-label="自动重启剩余时间" max="1" value="0" hidden></progress>
+    </section>
+
+    <footer class="actions">
+      <p class="shortcut"><kbd>Esc</kbd><span>取消本次提醒</span></p>
+      <div class="buttons">
+        <button type="button" id="cancel" autofocus>取消本次</button>
+        <button type="button" id="restart" class="action" hidden>立即重启</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

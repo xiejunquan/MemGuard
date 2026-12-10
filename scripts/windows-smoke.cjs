@@ -40,13 +40,17 @@ public static class Fixture {
     const refused = await restartWindows(target, environment, () => { asked++; return false; });
     assert.ok(refused.cancelled);
     assert.equal((await getTarget()).members[0].pid, target.members[0].pid);
+    const auto = await restartWindows(target, environment);
+    assert.equal(auto.ok, false);
+    assert.match(auto.message, /没有强制结束进程/);
+    assert.equal((await getTarget()).members[0].started, target.members[0].started);
     const result = await restartWindows(target, environment, () => { asked++; return true; });
     assert.equal(asked, 2);
     assert.equal(result.ok, true, result.message);
     const replacement = await getTarget();
     assert.ok(replacement);
     assert.notEqual(replacement.members[0].started, target.members[0].started);
-    console.log('WINDOWS_SMOKE_OK: stale instance rejected; force cancel preserved the fixture; confirmed restart replaced it.');
+    console.log('WINDOWS_SMOKE_OK: stale instance rejected; cancel and automatic no-force both preserved the fixture; confirmed restart replaced it.');
   } finally {
     await executeWindowsPowerShell(`
       $image = $env:MEMGUARD_FIXTURE_IMAGE
